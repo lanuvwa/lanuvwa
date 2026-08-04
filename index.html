@@ -75,7 +75,7 @@
 
   .hero-wrap {
     position: relative;
-    height: 280vh;
+    height: 160vh;
   }
 
   .hero-pin {
@@ -326,7 +326,7 @@
 
   var targetT = 0;
   var smoothT = 0;
-  var SMOOTH = 0.07; // heavier damping = more weight, an unhurried settle
+  var SMOOTH = 0.13; // still has some glide, but keeps pace with a short scroll range
 
   // Max ripple — the surface should trouble, not shatter. Enough to
   // cover the swap between orientations, not so much it reads as noise.
