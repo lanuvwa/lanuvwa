@@ -241,10 +241,8 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
-      <feGaussianBlur id="meltBlur" in="SourceGraphic" stdDeviation="0" result="softened"/>
-      <feTurbulence id="meltTurb" type="turbulence" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="noise"/>
-      <feDisplacementMap id="meltDisp" in="softened" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="melt" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="meltBlur" in="SourceGraphic" stdDeviation="0"/>
     </filter>
   </defs>
 </svg>
@@ -300,8 +298,6 @@
   var wordmarkDown = document.getElementById('wordmarkDown');
 
   var meltBlur = document.getElementById('meltBlur');
-  var meltTurb = document.getElementById('meltTurb');
-  var meltDisp = document.getElementById('meltDisp');
 
   var paper = [250, 249, 246];
   var ink = [12, 12, 13];
@@ -328,10 +324,9 @@
   var smoothT = 0;
   var SMOOTH = 0.13; // still has some glide, but keeps pace with a short scroll range
 
-  // Max ripple — the surface should trouble, not shatter. Enough to
-  // cover the swap between orientations, not so much it reads as noise.
-  var MAX_SCALE = 100;
-  var MAX_BLUR = 5;
+  // Peak softness — enough that the crossfade underneath is unreadable
+  // as "two words," not so much it reads as a special effect.
+  var MAX_BLUR = 14;
 
   function computeTargetT() {
     var rect = heroWrap.getBoundingClientRect();
@@ -362,33 +357,23 @@
       var resolvedR = rawT > 0.5;
       wordmarkUp.style.opacity = resolvedR ? '0' : '1';
       wordmarkDown.style.opacity = resolvedR ? '1' : '0';
-      meltDisp.setAttribute('scale', 0);
       meltBlur.setAttribute('stdDeviation', 0);
       return;
     }
 
-    // The surface is still at rest (upside down, legible) and still
-    // again on arrival (right side up, legible) — it only troubles
-    // through the middle of the scroll, at the same time as — not
-    // narrower than — the dissolve below, so the swap between the
-    // two happens entirely under the ripple.
+    // In focus at rest (upside down, legible) and in focus again on
+    // arrival (right side up, legible) — it only softens through the
+    // middle of the scroll, exactly where the dissolve below happens,
+    // like a lens racking focus between two exposures.
     var mid = Math.sin(t * Math.PI);
-
-    meltDisp.setAttribute('scale', (MAX_SCALE * mid).toFixed(1));
     meltBlur.setAttribute('stdDeviation', (MAX_BLUR * mid).toFixed(2));
 
     // Dissolve across the *entire* scroll, not a narrow band — an
     // eased S-curve so it sits flat (no visible motion) right at the
-    // legible ends and does all its moving while distortion covers it.
+    // legible ends and does all its moving while soft focus covers it.
     var cross = smoothstep(0, 1, t);
     wordmarkUp.style.opacity = (1 - cross).toFixed(3);
     wordmarkDown.style.opacity = cross.toFixed(3);
-
-    // The water keeps a slow, ambient drift even at full stillness —
-    // never a dead flat plane, just a held, breathing calm.
-    var fx = 0.006 + Math.sin(time * 0.00009) * 0.0018;
-    var fy = 0.014 + Math.cos(time * 0.00006) * 0.004;
-    meltTurb.setAttribute('baseFrequency', fx.toFixed(4) + ' ' + fy.toFixed(4));
   }
 
   function frame(time) {
