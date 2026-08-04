@@ -243,7 +243,7 @@
   <defs>
     <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
       <feGaussianBlur id="meltBlur" in="SourceGraphic" stdDeviation="0" result="softened"/>
-      <feTurbulence id="meltTurb" type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="7" result="noise"/>
+      <feTurbulence id="meltTurb" type="turbulence" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="noise"/>
       <feDisplacementMap id="meltDisp" in="softened" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
@@ -326,12 +326,12 @@
 
   var targetT = 0;
   var smoothT = 0;
-  var SMOOTH = 0.08; // heavier damping = more weight, less "linked to the scrollbar"
+  var SMOOTH = 0.07; // heavier damping = more weight, an unhurried settle
 
-  // Max distortion — tuned so it reads as barely-there at rest, not
-  // just "blurry text." The mark should feel unresolved, not unreadable-by-accident.
-  var MAX_SCALE = 170;
-  var MAX_BLUR = 6.5;
+  // Max ripple — the surface should trouble, not shatter. Enough to
+  // cover the swap between orientations, not so much it reads as noise.
+  var MAX_SCALE = 100;
+  var MAX_BLUR = 5;
 
   function computeTargetT() {
     var rect = heroWrap.getBoundingClientRect();
@@ -367,11 +367,11 @@
       return;
     }
 
-    // Distortion is near-zero at rest (upside down, legible) and at
-    // arrival (right side up, legible) — it rises through the middle
-    // of the scroll, at the same time as — not narrower than — the
-    // dissolve below, so there's never a moment of two crisp layers
-    // caught mid-crossfade.
+    // The surface is still at rest (upside down, legible) and still
+    // again on arrival (right side up, legible) — it only troubles
+    // through the middle of the scroll, at the same time as — not
+    // narrower than — the dissolve below, so the swap between the
+    // two happens entirely under the ripple.
     var mid = Math.sin(t * Math.PI);
 
     meltDisp.setAttribute('scale', (MAX_SCALE * mid).toFixed(1));
@@ -384,10 +384,10 @@
     wordmarkUp.style.opacity = (1 - cross).toFixed(3);
     wordmarkDown.style.opacity = cross.toFixed(3);
 
-    // The noise field itself keeps writhing at low amplitude even when
-    // fully resolved — a held breath, not a dead stop.
-    var fx = 0.012 + Math.sin(time * 0.00035) * 0.006;
-    var fy = 0.03 + Math.cos(time * 0.00022) * 0.014;
+    // The water keeps a slow, ambient drift even at full stillness —
+    // never a dead flat plane, just a held, breathing calm.
+    var fx = 0.006 + Math.sin(time * 0.00009) * 0.0018;
+    var fy = 0.014 + Math.cos(time * 0.00006) * 0.004;
     meltTurb.setAttribute('baseFrequency', fx.toFixed(4) + ' ' + fy.toFixed(4));
   }
 
