@@ -92,28 +92,35 @@
   }
 
   .wordmark-wrap {
-    display: grid;
-    justify-items: center;
-    align-items: center;
+    position: relative;
     will-change: filter;
     filter: url(#melt);
   }
 
   .wordmark {
-    grid-area: 1 / 1;
     margin: 0;
     text-align: center;
+    white-space: nowrap;
     font-family: 'Jost', sans-serif;
     font-weight: 400;
     font-size: clamp(2.9rem, 13vw, 9.5rem);
     line-height: 1;
     letter-spacing: 0.02em;
     text-transform: lowercase;
-    text-wrap: balance;
     -webkit-font-smoothing: antialiased;
   }
 
-  .wordmark.is-upside { transform: rotate(180deg); }
+  /* The right-side-up copy sits in normal flow and sizes the wrap.
+     The upside-down copy is pinned over that exact same box and
+     self-centered, so a 180deg turn can't drift it off-center. */
+  .wordmark.is-upside {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(180deg);
+  }
 
   .hint {
     margin-top: 3rem;
