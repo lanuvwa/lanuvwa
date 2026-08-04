@@ -339,6 +339,40 @@
     ];
   }
 
+  // "lanuvwa" has an ascender (l) and no descenders, so its inked
+  // pixels sit off-center in a normal line box — the box centers
+  // fine (already handled), but the *ink* doesn't. Rather than
+  // guess at Fraunces' metrics, measure the real glyph bounds with
+  // Canvas and pivot the upside-down copy's rotation exactly there,
+  // so 180deg can't drift the ink relative to the resolved copy.
+  function calibrateVerticalOrigin() {
+    try {
+      var cs = getComputedStyle(wordmarkDown);
+      var fontSizePx = parseFloat(cs.fontSize);
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      ctx.font = cs.fontWeight + ' ' + fontSizePx + 'px Fraunces';
+      var m = ctx.measureText('lanuvwa');
+      var baselineFromTop = m.fontBoundingBoxAscent;
+      var inkTop = baselineFromTop - m.actualBoundingBoxAscent;
+      var inkBottom = baselineFromTop + m.actualBoundingBoxDescent;
+      var inkCenter = (inkTop + inkBottom) / 2;
+      var boxHeight = wordmarkDown.getBoundingClientRect().height;
+      if (boxHeight > 0) {
+        var pct = (inkCenter / boxHeight) * 100;
+        wordmarkUp.style.transformOrigin = '50% ' + pct.toFixed(2) + '%';
+      }
+    } catch (e) {
+      // Canvas metrics unsupported — falls back to box-center pivot.
+    }
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(calibrateVerticalOrigin);
+  } else {
+    calibrateVerticalOrigin();
+  }
+
   var hintShown = false;
   var hintFaded = false;
 
