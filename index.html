@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lanuvwa</title>
 <style>
   /* Single deliberate visual world: the page's own black/white inversion
@@ -37,6 +42,8 @@
     margin: 0;
     padding: 0;
     background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -77,6 +84,7 @@
     position: sticky;
     top: 0;
     height: 100vh;
+    height: 100dvh; /* real visible height on mobile, not the address-bar-inclusive one */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -218,6 +226,8 @@
     }
   }
 </style>
+</head>
+<body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -398,3 +408,5 @@
   });
 })();
 </script>
+</body>
+</html>
